@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <AssemblyName>DeathDrop</AssemblyName>
+    <RootNamespace>DeathDrop</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <EnableDefaultCompileItems>true</EnableDefaultCompileItems>
+    <NoWarn>$(NoWarn);CS0168;CS0219;CS0414;CS0618;CS8600;CS8602;CS8604;CS8625</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="TShockAPI"><HintPath>$(TShockLibs)/TShockAPI.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="TerrariaServer"><HintPath>$(TShockLibs)/TerrariaServer.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="OTAPI"><HintPath>$(TShockLibs)/OTAPI.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Newtonsoft.Json"><HintPath>$(TShockLibs)/Newtonsoft.Json.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="GetText"><HintPath>$(TShockLibs)/GetText.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="i18n.*.mo" LogicalName="i18n.%(Filename).mo" />
+  </ItemGroup>
+
+  <Target Name="DeployPlugin" AfterTargets="Build" Condition="Exists('$(ServerPluginsDir)')">
+    <ItemGroup>
+      <_DeployFile Include="$(TargetDir)*.dll" />
+      <_DeployFile Include="$(TargetDir)*.pdb" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_DeployFile)" DestinationFolder="$(ServerPluginsDir)" SkipUnchangedFiles="true" />
+    <Message Text="已部署 @(_DeployFile->'%(Filename)%(Extension)', ' ') -> $(ServerPluginsDir)" Importance="high" />
+  </Target>
+</Project>
